@@ -71,7 +71,6 @@ async def login_user(
     db: Session = Depends(get_db)
 ):
     user = db.query(UserModel).filter(UserModel.email == form_data.username).first()
-    print(f"Usuario encontrado en DB: {user.email}, Rol: {user.role}")  # Debug
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

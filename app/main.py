@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .routes import news, auth, users
-from .database import Base, engine
+from .database import Base, engine, SessionLocal
 from fastapi.staticfiles import StaticFiles
+from apscheduler.schedulers.background import BackgroundScheduler
+from sqlalchemy import text
 import os
 from dotenv import load_dotenv
 
@@ -49,3 +51,31 @@ app.mount("/static", StaticFiles(directory=static_dir), name="static")
 app.include_router(auth.router, prefix="/auth")
 app.include_router(users.router, prefix="/users")
 app.include_router(news.router, prefix="/api")
+
+
+@app.get("/health")
+def health_check():
+    db = SessionLocal()
+    try:
+        db.execute(text("SELECT 1"))
+        return {"status": "ok"}
+    except Exception as e:
+        return {"status": "error", "detail": str(e)}
+    finally:
+        db.close()
+
+
+def keep_alive():
+    db = SessionLocal()
+    try:
+        db.execute(text("SELECT 1"))
+        print("⏰ Keep-alive: DB activa")
+    except Exception as e:
+        print(f"⏰ Keep-alive error: {e}")
+    finally:
+        db.close()
+
+
+scheduler = BackgroundScheduler()
+scheduler.add_job(keep_alive, "interval", days=4)
+scheduler.start()
