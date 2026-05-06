@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .routes import news, auth, users
+from .routes import news, auth, users, entity_categories, entities
 from .database import Base, engine, SessionLocal
 from fastapi.staticfiles import StaticFiles
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -51,6 +51,8 @@ app.mount("/static", StaticFiles(directory=static_dir), name="static")
 app.include_router(auth.router, prefix="/auth")
 app.include_router(users.router, prefix="/users")
 app.include_router(news.router, prefix="/api")
+app.include_router(entity_categories.router, prefix="/api")
+app.include_router(entities.router, prefix="/api")
 
 
 @app.get("/health")
